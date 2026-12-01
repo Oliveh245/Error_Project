@@ -124,7 +124,7 @@ api_key = "OpenOnedriveKEY"
 MODEL_NAME = "openai/gpt-oss-120b" 
 
 if api_key == "OpenOnedriveKEY":
-    api_key = open(".api-key", "r")
+    api_key = open(".api-key", "r").read().strip()
 
 client = Groq(api_key=api_key)
 

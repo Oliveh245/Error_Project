@@ -9,15 +9,19 @@
         <h1>Solutions for {{ error_code }}</h1>
 
         {% for solution in solutions %}
-            <div style="border: 1px solid black; padding: 10px; margin: 10px;">
+            <!-- If this solution's ID matches the new_id, make it bold with a thick border -->
+            {% if solution[4] == new_id %}
+                <div style="border: 3px solid black; padding: 10px; margin: 10px; font-weight: bold;">
+            {% else %}
+                <div style="border: 1px solid black; padding: 10px; margin: 10px;">
+            {% endif %}
+            
                 <h3>Solution Summary:</h3>
                 <p>{{ solution[2] }}</p>
                 
                 <h3>Step-by-Step Fix:</h3>
                 <p>{{ solution[3] }}</p>
                 
-                <!-- VOTING BUTTONS AND NUMBERS -->
-                <!-- Added ?code={{ error_code }} so the page reloads correctly after voting -->
                 <a href="/upvote/{{ solution[4] }}?code={{ error_code }}"><button>👍 Upvote</button></a>
                 <span> {{ solution[5] }} </span>
                 
@@ -25,10 +29,19 @@
                 <span> {{ solution[6] }} </span>
                 
                 <br><br>
-                <form metohd="GET" action="/solution/{{ solution[4] }}">
+                <form method="GET" action="/solution/{{ solution[4] }}">
                     <input type="submit" name="select-solution" value="View Details">
                 </form>
             </div>
         {% endfor %}
+
+        <!-- UPDATED BUTTON: Passes the current IDs so the backend knows what to skip -->
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="/more-solutions/{{ error_code }}?ids={{ ids }}">
+                <button style="padding: 10px 20px; font-size: 16px; background-color: #4CAF50; color: white; border: none; cursor: pointer;">
+                    Find A different solution
+                </button>
+            </a>
+        </div>
     </body>
 </html>
