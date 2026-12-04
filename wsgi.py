@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 
-from AITest import create_ai_solutions
+from Groq_AI import create_ai_solutions
 from UpvotesDownvotes import increment_upvotes, increment_downvotes
 
 app = Flask(__name__)
