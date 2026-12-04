@@ -1,105 +1,574 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Solutions for {{ error_code }}</title>
-    </head>
-    <body>
-        <a href="/"><button>Back to Search</button></a>
-        
-        <h1>Solutions for {{ error_code }}</h1>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <div>
-            <select id="sort_by">
-                <option value="score">Score</option>
-                <option value="length">Verbosity</option>
-            </select>
-            <select id="order">
-                <option value="greatest_first">Highest First</option>
-                <option value="least_first">Lowest First</option>
-            </select>
-            <button id="sort_button">Sort</button>
+    <title>Solutions for {{ error_code }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Main page container */
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 35px 25px 60px;
+        }
+
+        /* Back button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 17px;
+            margin-bottom: 35px;
+
+            background-color: #fff;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #222;
+            color: #fff;
+            border-color: #222;
+        }
+
+        .back-arrow {
+            font-size: 20px;
+            line-height: 14px;
+        }
+
+        /* Error heading */
+        .error-header {
+            margin-bottom: 35px;
+        }
+
+        .error-label {
+            color: #777;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .error-code {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 0;
+            color: #171717;
+        }
+
+        .error-description {
+            color: #777;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-top: 12px;
+            max-width: 750px;
+        }
+
+        /* TODO: Connect this description to the database */
+        /*
+        <p class="error-description">
+            {{ error_description }}
+        </p>
+        */
+
+        .header-divider {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 28px 0;
+        }
+
+        /* Solutions heading */
+        .solutions-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .solutions-heading h2 {
+            font-size: 21px;
+            margin: 0;
+            color: #222;
+        }
+
+        .solutions-subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* Sorting controls */
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .sort-controls select {
+            padding: 9px 12px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            color: #444;
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .sort-controls select:focus {
+            border-color: #777;
+        }
+
+        .sort-button {
+            padding: 9px 17px;
+            background-color: #292929;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sort-button:hover {
+            background-color: #555;
+        }
+
+        /* Solution cards */
+        #solutions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .solution-card {
+            display: flex;
+            align-items: stretch;
+            background-color: white;
+            border: 1px solid #e2e2e2;
+            border-radius: 9px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .solution-card:hover {
+            border-color: #bbb;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Highlight newly generated solution */
+        .solution-card.new-solution {
+            border: 2px solid #444;
+        }
+
+        /* Voting section */
+        .vote-section {
+            width: 95px;
+            min-width: 95px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f8f8;
+            border-right: 1px solid #eee;
+            padding: 15px 8px;
+        }
+
+        .upvote-arrow {
+            font-size: 28px;
+            line-height: 25px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .upvote-count {
+            font-size: 21px;
+            font-weight: 700;
+            color: #222;
+            margin: 5px 0 9px;
+        }
+
+        .vote-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Solution content */
+        .solution-content {
+            flex: 1;
+            padding: 22px 25px;
+            min-width: 0;
+        }
+
+        .solution-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            margin: 0 0 10px;
+        }
+
+        .solution-summary {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.65;
+            margin: 0 0 18px;
+
+            /* Limit summary to three lines */
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .solution-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .view-details {
+            display: inline-block;
+            padding: 9px 15px;
+            background-color: #292929;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .view-details:hover {
+            background-color: #555;
+        }
+
+        /* Generate more solutions */
+        .generate-section {
+            text-align: center;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid #ddd;
+        }
+
+        .generate-description {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 17px;
+        }
+
+        .generate-button {
+            display: inline-block;
+            padding: 13px 27px;
+            background-color: #222;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .generate-button:hover {
+            background-color: #555;
+            transform: translateY(-1px);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 25px 15px 45px;
+            }
+
+            .error-code {
+                font-size: 32px;
+            }
+
+            .solutions-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .sort-controls {
+                width: 100%;
+            }
+
+            .sort-controls select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .solution-card {
+                flex-direction: column;
+            }
+
+            .vote-section {
+                width: 100%;
+                min-width: 0;
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 10px;
+                padding: 10px 17px;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .upvote-arrow {
+                font-size: 23px;
+            }
+
+            .upvote-count {
+                margin: 0;
+                font-size: 17px;
+            }
+
+            .vote-label {
+                margin-right: auto;
+            }
+
+            .solution-content {
+                padding: 18px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Back navigation -->
+        <a href="/" class="back-button">
+            <span class="back-arrow">&larr;</span>
+            Back to Search
+        </a>
+
+
+        <!-- Error information -->
+        <div class="error-header">
+
+            <div class="error-label">
+                Windows Error Reference
+            </div>
+
+            <h1 class="error-code">
+                {{ error_code }}
+            </h1>
+
+            <p class="error-description">
+                {{ description }}
+            </p>
+
         </div>
 
-        <div id="solutions">
-            {% for solution in solutions %}
-                <!-- If this solution's ID matches the new_id, make it bold with a thick border -->
-                {% if solution[4] == new_id %}
-                    <div style="border: 3px solid black; padding: 10px; margin: 10px; font-weight: bold;">
-                {% else %}
-                    <div style="border: 1px solid black; padding: 10px; margin: 10px;">
-                {% endif %}
-                
-                    <h3>Solution Summary:</h3>
-                    <p>{{ solution[2] }}</p>
-                    
-                    <h3>Step-by-Step Fix:</h3>
-                    <p>{{ solution[3] }}</p>
-                    
-                    <a href="/upvote/{{ solution[4] }}?code={{ error_code }}"><button>👍 Upvote</button></a>
-                    <span> {{ solution[5] }} </span>
-                    
-                    <a href="/downvote/{{ solution[4] }}?code={{ error_code }}"><button>👎 Downvote</button></a>
-                    <span> {{ solution[6] }} </span>
-                    
-                    <br><br>
-                    <form method="GET" action="/solution/{{ solution[4] }}">
-                        <input type="submit" name="select-solution" value="View Details">
-                    </form>
+
+        <hr class="header-divider">
+
+
+        <!-- Solutions heading and sorting -->
+        <div class="solutions-heading">
+
+            <div>
+                <h2>Recommended Solutions</h2>
+                <div class="solutions-subtitle">
+                    Review and compare potential fixes for this error.
                 </div>
-            {% endfor %}
+            </div>
+
+            <div class="sort-controls">
+
+                <select id="sort_by">
+                    <option value="score">Score</option>
+                    <option value="length">Verbosity</option>
+                </select>
+
+                <select id="order">
+                    <option value="greatest_first">Highest First</option>
+                    <option value="least_first">Lowest First</option>
+                </select>
+
+                <button id="sort_button" class="sort-button">
+                    Sort
+                </button>
+
+            </div>
+
         </div>
 
-        <!-- UPDATED BUTTON: Passes the current IDs so the backend knows what to skip -->
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="/more-solutions/{{ error_code }}?ids={{ ids }}">
-                <button style="padding: 10px 20px; font-size: 16px; background-color: #4CAF50; color: white; border: none; cursor: pointer;">
-                    Find A different solution
-                </button>
-            </a>
+
+        <!-- Solutions list -->
+        <div id="solutions">
+
+            {% for solution in solutions %}
+
+                <div
+                    class="solution-card {% if solution[4] == new_id %}new-solution{% endif %}"
+                    data-score="{{ solution_scores[solution[4]] }}"
+                    data-length="{{ solution[3]|length }}"
+                >
+
+                    <!-- Voting sidebar -->
+                    <div class="vote-section">
+
+                        <span class="upvote-arrow">&uarr;</span>
+
+                        <span class="upvote-count">
+                            {{ solution_scores[solution[4]] }}
+                        </span>
+
+                        <span class="vote-label">
+                            UPVOTES
+                        </span>
+
+                    </div>
+
+
+                    <!-- Solution information -->
+                    <div class="solution-content">
+
+                        <h3 class="solution-title">
+                            Solution Summary
+                        </h3>
+
+                        <p class="solution-summary">
+                            {{ solution[2] }}
+                        </p>
+
+                        <div class="solution-actions">
+
+                            <a
+                                href="/solution/{{ solution[4] }}"
+                                class="view-details"
+                            >
+                                View Full Solution &rarr;
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
         </div>
-    </body>
+
+
+        <!-- Generate more solutions -->
+        <div class="generate-section">
+
+            <p class="generate-description">
+                Haven't found a solution that works?
+                Explore additional potential fixes.
+            </p>
+
+            <a
+                href="/more-solutions/{{ error_code }}?ids={{ ids }}"
+                class="generate-button"
+            >
+                + Generate More Solutions
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Sorting functionality -->
     <script>
+
         const sort_by_sel = document.getElementById("sort_by");
         const sort_order_sel = document.getElementById("order");
         const sort_btn = document.getElementById("sort_button");
 
         function sortSolutions() {
+
             const sort_by = sort_by_sel.value;
             const order = sort_order_sel.value;
+
             const solutions = document.getElementById("solutions");
+
             const solutions_arr = Array.from(solutions.children);
 
-            // Sort the list of solutions
+            // Sort solutions by score or verbosity
             solutions_arr.sort((a, b) => {
-                const a_upvotes = Number(a.children[5].innerText);
-                const a_downvotes = Number(a.children[7].innerText);
-                const a_length = a.children[3].innerText.length;
-                const a_val = sort_by === "score" ? a_upvotes - a_downvotes : a_length;
 
-                const b_upvotes = Number(b.children[5].innerText);
-                const b_downvotes = Number(b.children[7].innerText);
-                const b_length = b.children[3].innerText.length;
-                const b_val = sort_by === "score" ? b_upvotes - b_downvotes : b_length;
+                const a_upvotes = Number(a.dataset.upvotes);
+                const a_downvotes = Number(a.dataset.downvotes);
+                const a_length = Number(a.dataset.length);
+
+                const b_upvotes = Number(b.dataset.upvotes);
+                const b_downvotes = Number(b.dataset.downvotes);
+                const b_length = Number(b.dataset.length);
+
+                const a_val = sort_by === "score"
+                    ? Number(a.dataset.score)
+                    : Number(a.dataset.length);
+
+                const b_val = sort_by === "score"
+                    ? Number(b.dataset.score)
+                    : Number(b.dataset.length);
 
                 const diff = a_val - b_val;
 
                 if (order === "greatest_first") {
                     return -diff;
-                } else if (order === "least_first") {
-                    return diff;
                 }
+
+                return diff;
+
             });
-            // Rearrange HTML elements
-            for (let i = solutions_arr.length - 1; i >= 0; i--) {
-                const current = solutions_arr[i];
-                console.log(current)
-                const next = solutions_arr[i + 1] ?? null;
-                if (current.nextElementSibling !== next) {
-                    solutions.insertBefore(current, next);
-                }
-            }
+
+
+            // Reorder the solution cards
+            solutions_arr.forEach(solution => {
+                solutions.appendChild(solution);
+            });
+
         }
-        sort_btn.onclick = sortSolutions()
-        sortSolutions()
+
+        // Sort when button is clicked
+        sort_btn.addEventListener("click", sortSolutions);
+
+        // Apply default sorting on page load
+        sortSolutions();
+
     </script>
+
+</body>
 </html>

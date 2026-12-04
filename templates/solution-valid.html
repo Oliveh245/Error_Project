@@ -1,22 +1,287 @@
 <!DOCTYPE html>
 <html>
-    <head>
-    </head>
-    <body>
-        <a href="javascript:history.back()"><button>Back to Solutions</button></a>
-        <div style="border: 1px solid black; padding: 10px; margin: 10px;">
-            <h1>{{ error_code }}</h1>
-            <h3>{{ description }}</h3>
-            <p>{{ solution }}</p>
-            <p>{{ steps }}</p>
-        </div>
-        <br>
-        <!-- VOTING BUTTONS AND NUMBERS -->
-        <!-- Added ?code={{ error_code }} so the page reloads correctly after voting -->
-        <a href="/upvote/{{ solution_id }}?code={{ error_code }}"><button>👍 Upvote</button></a>
-        <span> {{ upvotes }} </span>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ error_code }} - Solution</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #f5f5f5;
+            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .solution-card {
+            background: white;
+            padding: 35px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .error-code {
+            font-size: 40px;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: #171717;
+        }
+
+        .error-name {
+            font-size: 23px;
+            font-weight: 500;
+            color: #555;
+            margin: 0;
+        }
+
+        .section {
+            border-top: 1px solid #e5e5e5;
+            margin-top: 25px;
+            padding-top: 22px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            font-weight: 600;
+            margin: 0 0 12px;
+            color: #222;
+        }
+
+        .summary {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #555;
+            margin: 0;
+        }
+
+        .steps {
+            width: 100%;
+            margin: 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+        }
+
         
-        <a href="/downvote/{{ solution_id }}?code={{ error_code }}"><button>👎 Downvote</button></a>
-        <span> {{ downvotes }} </span>
-    </body>
+        .step-number {
+            min-width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #292929;
+            color: white;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .step-text {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* VOTING */
+
+        .voting {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vote-link {
+            text-decoration: none;
+        }
+
+        .vote-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            background: white;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .vote-button:hover {
+            background: #222;
+            color: white;
+            border-color: #222;
+        }
+
+        .vote-count {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .vote-button:hover .vote-count {
+            color: #ddd;
+        }
+
+        /* Back button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 17px;
+            margin-bottom: 35px;
+
+            background-color: #fff;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #222;
+            color: #fff;
+            border-color: #222;
+        }
+
+        .back-arrow {
+            font-size: 20px;
+            line-height: 14px;
+        }
+
+         @media (max-width: 500px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .solution-card {
+                padding: 23px;
+            }
+
+            .error-code {
+                font-size: 34px;
+            }
+
+            .error-name {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="solution-card">
+
+        <!-- BACK BUTTON -->
+        <a href="javascript:history.back()" class="back-button">
+            ← Back to Solutions List
+        </a>
+
+
+        <!-- ERROR CODE AND NAME -->
+        <div class="error-header">
+
+            <h1 class="error-code">{{ error_code }}</h1>
+
+            <h2 class="error-name">{{ description }}</h2>
+
+            <div class="accent-line"></div>
+
+        </div>
+
+
+        <!-- SOLUTION SUMMARY -->
+        <div class="section">
+
+            <h2>Solution Summary</h2>
+
+            <p class="summary">{{ solution }}</p>
+
+        </div>
+
+
+        <!-- STEP-BY-STEP FIX -->
+        <div class="section">
+
+            <h2>Step-by-Step Fix</h2>
+
+            <div class="steps">
+
+                {% for step in steps %}
+                <div class="step">
+                    <span class="step-number">{{ loop.index }}</span>
+                    <span class="step-text">{{ step }}</span>
+                </div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- VOTING -->
+        <div class="section">
+
+            <h2 style="text-align: center;">Was this solution helpful?</h2>
+
+            <div class="voting">
+
+                <a class="vote-link"
+                   href="/upvote/{{ solution_id }}?code={{ error_code }}">
+
+                    <button class="vote-button">
+                        ↑ Upvote
+                        <span class="vote-count">{{ upvotes }}</span>
+                    </button>
+
+                </a>
+
+                <a class="vote-link"
+                   href="/downvote/{{ solution_id }}?code={{ error_code }}">
+
+                    <button class="vote-button">
+                        ↓ Downvote
+                        <span class="vote-count">{{ downvotes }}</span>
+                    </button>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
 </html>

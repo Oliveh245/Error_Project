@@ -2,9 +2,32 @@ from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 
 from Groq_AI import create_ai_solutions
-from UpvotesDownvotes import increment_upvotes, increment_downvotes
+from UpvotesDownvotes import increment_upvotes, increment_downvotes, get_upvotes, get_downvotes, cumulative_upvotes
 
 app = Flask(__name__)
+
+import re
+
+def format_steps(steps):
+    if not steps:
+        return []
+
+    steps = steps.strip()
+
+    # Remove an initial number if present (e.g. "1")
+    steps = re.sub(r'^\d+[.)]?\s*', '', steps)
+
+    # Split by semicolons or numbered steps
+    parts = re.split(r';|\s+\d+[.)]\s*', steps)
+
+    # Clean and return individual steps
+    formatted_steps = [
+        step.strip(" \n\t;.")
+        for step in parts
+        if step.strip(" \n\t;.")
+    ]
+
+    return formatted_steps
 
 # Used to keep track of solutions to make displaying details a bit easier
 current_solutions = []
@@ -13,11 +36,12 @@ current_solutions = []
 def search():
     return render_template("search.html")
 
+
 @app.route("/search", methods=["GET", "POST"])
 def handle_search():
     if request.method == "POST":
         error_code = request.form.get("error_code", "").strip()
-        ids_str = "" # Initial search has no shown IDs
+        ids_str = ""
     else:
         error_code = request.args.get("code", "").strip()
         ids_str = request.args.get("ids", "")
@@ -30,37 +54,60 @@ def handle_search():
     cursor = conn.cursor()
     cursor.execute('PRAGMA foreign_keys = ON')
 
-    # Fetch ALL solutions for this error code from the database
+    # Fetch all solutions for this error code
     cursor.execute("""
-        SELECT ERRORS.ErrorName, ERRORS.ErrorDescription, SOLUTIONS.PlainEnglishSummary, SOLUTIONS.StepByStepFix, SOLUTIONS.SolutionID, SOLUTIONS.Upvotes, SOLUTIONS.Downvotes
+        SELECT ERRORS.ErrorName,
+               ERRORS.ErrorDescription,
+               SOLUTIONS.PlainEnglishSummary,
+               SOLUTIONS.StepByStepFix,
+               SOLUTIONS.SolutionID,
+               SOLUTIONS.Upvotes,
+               SOLUTIONS.Downvotes
         FROM SOLUTIONS
         JOIN ERRORS ON SOLUTIONS.ErrorCode = ERRORS.ErrorCode
         WHERE SOLUTIONS.ErrorCode = ?
     """, (error_code,))
+
     results = cursor.fetchall()
-    conn.close()
 
     if not results:
+        conn.close()
         return render_template("no-solution.html")
 
-    # Store all results globally so "View Details" works for any of them
+    # Retrieve cumulative scores from the database
+    solution_scores = {}
+
+    for solution in results:
+        solution_id = solution[4]
+
+        score = cumulative_upvotes(cursor, solution_id)
+
+        solution_scores[solution_id] = score
+
+    conn.close()
+
+    # Store all results globally so View Details works
     global current_solutions
     current_solutions = results
 
-    # Determine which solutions to actually display on the page
+    # Determine which solutions to display
     shown_ids = [int(x) for x in ids_str.split(',') if x]
-    
-    if not shown_ids:
-        # Initial search: Only show the first 3
-        visible_solutions = results[:3]
-    else:
-        # Subsequent searches: Only show the specific IDs requested
-        visible_solutions = [s for s in results if s[4] in shown_ids]
 
-    # Create the ID string to pass to the HTML
-    current_ids_str = ",".join([str(s[4]) for s in visible_solutions])
+    visible_solutions = results
 
-    return render_template("list.html", error_code=error_code, solutions=visible_solutions, ids=current_ids_str)
+    # Create ID string for HTML
+    current_ids_str = ",".join(
+        [str(s[4]) for s in visible_solutions]
+    )
+
+    return render_template(
+        "list.html",
+        error_code=error_code,
+        description=results[0][1],
+        solutions=visible_solutions,
+        ids=current_ids_str,
+        solution_scores=solution_scores
+    )
 
 @app.route("/no-solution")
 def no_solution():
@@ -73,21 +120,24 @@ def solutions():
 @app.route("/solution/<int:item_id>")
 def solution(item_id):
     found_solutions = [s for s in current_solutions if s[4] == item_id]
-    
+
     if not found_solutions:
         return render_template("solution-empty.html")
     else:
         solution = found_solutions[0]
+        # Format the steps into a separate list
+        formatted_steps = format_steps(solution[3])
+
         return render_template(
             "solution-valid.html", 
             error_code=solution[0], 
             description=solution[1], 
             solution=solution[2], 
-            steps=solution[3], 
+            steps=formatted_steps, 
             solution_id=solution[4], 
             upvotes=solution[5], 
             downvotes=solution[6]
-        )
+            )
 
 @app.route("/upvote/<int:solution_id>")
 def upvote(solution_id):
@@ -95,6 +145,7 @@ def upvote(solution_id):
     conn = sqlite3.connect('errorease.db')
     cursor = conn.cursor()
     increment_upvotes(cursor, solution_id)
+    conn.commit()
     conn.close()
     return redirect(url_for("handle_search", code=code))
 
@@ -104,6 +155,7 @@ def downvote(solution_id):
     conn = sqlite3.connect('errorease.db')
     cursor = conn.cursor()
     increment_downvotes(cursor, solution_id)
+    conn.commit()
     conn.close()
     return redirect(url_for("handle_search", code=code))
 

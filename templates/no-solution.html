@@ -1,14 +1,151 @@
 <!DOCTYPE html>
 <html>
-    <head>
-    </head>
-    <body>
-        <a href="/"><button>Back to Search</button></a>
-        <h1>No Solution Found!</h1>
-        <h4>
-            Unfortunatley, no solutions for this error could be found.<br>
-            Go to the home page, and check the input to make sure<br>
-            all entered information is accurate.
-        </h4>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>No Solution Found</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #f3f3f3;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 100px auto;
+        }
+
+        .message-card {
+            background: white;
+            padding: 50px 40px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .message-card h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #171717;
+            margin: 0;
+        }
+
+        .accent-line {
+            width: 55px;
+            height: 4px;
+            background: #292929;
+            border-radius: 5px;
+            margin: 18px auto 25px;
+        }
+
+        .message-card p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #555;
+            margin: 0 0 12px;
+        }
+
+        /* BACK BUTTON */
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 22px;
+            margin-top: 25px;
+
+            background: #292929;
+            color: white;
+            border: 1px solid #292929;
+            border-radius: 6px;
+
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #555;
+            border-color: #555;
+        }
+
+        .back-arrow {
+            font-size: 18px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .container {
+                margin: 60px auto;
+            }
+
+            .message-card {
+                padding: 35px 22px;
+            }
+
+            .message-card h1 {
+                font-size: 27px;
+            }
+
+            .message-card p {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="message-card">
+
+            <div class="error-icon">⌕</div>
+
+            <h1>No Solution Found!</h1>
+
+            <div class="accent-line"></div>
+
+            <p>
+                Unfortunately, no solutions for this error
+                could be found.
+            </p>
+
+            <p>
+                Please return to the home page and check
+                that all entered information is accurate.
+            </p>
+
+            <a href="/" class="back-button">
+                <span class="back-arrow">←</span>
+                Back to Search
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
 </html>
