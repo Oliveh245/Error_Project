@@ -8,32 +8,46 @@
         
         <h1>Solutions for {{ error_code }}</h1>
 
-        {% for solution in solutions %}
-            <!-- If this solution's ID matches the new_id, make it bold with a thick border -->
-            {% if solution[4] == new_id %}
-                <div style="border: 3px solid black; padding: 10px; margin: 10px; font-weight: bold;">
-            {% else %}
-                <div style="border: 1px solid black; padding: 10px; margin: 10px;">
-            {% endif %}
-            
-                <h3>Solution Summary:</h3>
-                <p>{{ solution[2] }}</p>
+        <div>
+            <select id="sort_by">
+                <option value="score">Score</option>
+                <option value="length">Verbosity</option>
+            </select>
+            <select id="order">
+                <option value="greatest_first">Highest First</option>
+                <option value="least_first">Lowest First</option>
+            </select>
+            <button id="sort_button">Sort</button>
+        </div>
+
+        <div id="solutions">
+            {% for solution in solutions %}
+                <!-- If this solution's ID matches the new_id, make it bold with a thick border -->
+                {% if solution[4] == new_id %}
+                    <div style="border: 3px solid black; padding: 10px; margin: 10px; font-weight: bold;">
+                {% else %}
+                    <div style="border: 1px solid black; padding: 10px; margin: 10px;">
+                {% endif %}
                 
-                <h3>Step-by-Step Fix:</h3>
-                <p>{{ solution[3] }}</p>
-                
-                <a href="/upvote/{{ solution[4] }}?code={{ error_code }}"><button>👍 Upvote</button></a>
-                <span> {{ solution[5] }} </span>
-                
-                <a href="/downvote/{{ solution[4] }}?code={{ error_code }}"><button>👎 Downvote</button></a>
-                <span> {{ solution[6] }} </span>
-                
-                <br><br>
-                <form method="GET" action="/solution/{{ solution[4] }}">
-                    <input type="submit" name="select-solution" value="View Details">
-                </form>
-            </div>
-        {% endfor %}
+                    <h3>Solution Summary:</h3>
+                    <p>{{ solution[2] }}</p>
+                    
+                    <h3>Step-by-Step Fix:</h3>
+                    <p>{{ solution[3] }}</p>
+                    
+                    <a href="/upvote/{{ solution[4] }}?code={{ error_code }}"><button>👍 Upvote</button></a>
+                    <span> {{ solution[5] }} </span>
+                    
+                    <a href="/downvote/{{ solution[4] }}?code={{ error_code }}"><button>👎 Downvote</button></a>
+                    <span> {{ solution[6] }} </span>
+                    
+                    <br><br>
+                    <form method="GET" action="/solution/{{ solution[4] }}">
+                        <input type="submit" name="select-solution" value="View Details">
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
 
         <!-- UPDATED BUTTON: Passes the current IDs so the backend knows what to skip -->
         <div style="margin-top: 20px; text-align: center;">
@@ -44,4 +58,48 @@
             </a>
         </div>
     </body>
+    <script>
+        const sort_by_sel = document.getElementById("sort_by");
+        const sort_order_sel = document.getElementById("order");
+        const sort_btn = document.getElementById("sort_button");
+
+        function sortSolutions() {
+            const sort_by = sort_by_sel.value;
+            const order = sort_order_sel.value;
+            const solutions = document.getElementById("solutions");
+            const solutions_arr = Array.from(solutions.children);
+
+            // Sort the list of solutions
+            solutions_arr.sort((a, b) => {
+                const a_upvotes = Number(a.children[5].innerText);
+                const a_downvotes = Number(a.children[7].innerText);
+                const a_length = a.children[3].innerText.length;
+                const a_val = sort_by === "score" ? a_upvotes - a_downvotes : a_length;
+
+                const b_upvotes = Number(b.children[5].innerText);
+                const b_downvotes = Number(b.children[7].innerText);
+                const b_length = b.children[3].innerText.length;
+                const b_val = sort_by === "score" ? b_upvotes - b_downvotes : b_length;
+
+                const diff = a_val - b_val;
+
+                if (order === "greatest_first") {
+                    return -diff;
+                } else if (order === "least_first") {
+                    return diff;
+                }
+            });
+            // Rearrange HTML elements
+            for (let i = solutions_arr.length - 1; i >= 0; i--) {
+                const current = solutions_arr[i];
+                console.log(current)
+                const next = solutions_arr[i + 1] ?? null;
+                if (current.nextElementSibling !== next) {
+                    solutions.insertBefore(current, next);
+                }
+            }
+        }
+        sort_btn.onclick = sortSolutions()
+        sortSolutions()
+    </script>
 </html>
