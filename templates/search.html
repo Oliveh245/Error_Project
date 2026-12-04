@@ -1,32 +1,164 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>ErrorEase Search</title>
-    </head>
-    <body>
-        <h1>ErrorEase</h1>
-        <h5>
-            Please enter your windows version from the dropdown menu below.<br>
-            Then enter the error code you are working with.<br>
-            Select the search button when complete.
-        </h5>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ErrorEase - Windows Error Solutions</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #222;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 20px 40px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 100px auto;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 35px;
+        }
+
+        form {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"]:focus {
+            border-color: #555;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background-color: #222;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #444;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 50px 15px;
+                padding: 25px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>ErrorEase</h2>
+    </header>
+
+    <div class="container">
+
+        <h1>Welcome To ErrorEase</h1>
+
+        <p class="description">
+            The website that allows you to search for
+            any Windows Error code solutions.
+            <br>
+            Enter your error code below to get started.
+        </p>
         <!-- Added method="POST" and action="/search" -->
-        <form method="POST" action="/search">
-            <label>Windows Major Version:</label>
-            <!-- Added name="windows_version" -->
-            <select name="windows_version" required>
-                <option value="">-</option>
-                <option value="win11">11</option>
-                <option value="win10">10</option>
-                <option value="win7">7</option>
-            </select>
-            <br>
-            <label>Error code:</label>
-            <!-- Added name="error_code" (Flask needs this!) -->
-            <input type="text" name="error_code" required>
-            <br>
-            <input type="submit" value="Search">
+         <form method="POST" action="/search">
+
+            <label for="error_code">
+                Windows Error Code
+            </label>
+
+            <input
+                type="text"
+                id="error_code"
+                name="error_code"
+                placeholder="eg. 0x80070005"
+                required
+            >
+
+            <input
+                type="submit"
+                value="Lookup Error"
+            >
+
         </form>
-        
-    </body>
+
+        <footer>
+            ErrorEase - Windows Error Code Lookup
+        </footer>
+
+    </div>
+</body>
 </html>
