@@ -246,6 +246,7 @@
             /* Limit summary to three lines */
             display: -webkit-box;
             -webkit-line-clamp: 3;
+            line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
@@ -437,9 +438,9 @@
             {% for solution in solutions %}
 
                 <div
-                    class="solution-card {% if solution[4] == new_id %}new-solution{% endif %}"
-                    data-score="{{ solution_scores[solution[4]] }}"
-                    data-length="{{ solution[3]|length }}"
+                    class="solution-card {% if solution[5] == new_id %}new-solution{% endif %}"
+                    data-score="{{ solution_scores[solution[5]] }}"
+                    data-length="{{ solution[4]|length }}"
                 >
 
                     <!-- Voting sidebar -->
@@ -448,7 +449,7 @@
                         <span class="upvote-arrow">&uarr;</span>
 
                         <span class="upvote-count">
-                            {{ solution_scores[solution[4]] }}
+                            {{ solution_scores[solution[5]] }}
                         </span>
 
                         <span class="vote-label">
@@ -466,13 +467,13 @@
                         </h3>
 
                         <p class="solution-summary">
-                            {{ solution[2] }}
+                            {{ solution[3] }}
                         </p>
 
                         <div class="solution-actions">
 
                             <a
-                                href="/solution/{{ solution[4] }}"
+                                href="/solution/{{ solution[5] }}"
                                 class="view-details"
                             >
                                 View Full Solution &rarr;

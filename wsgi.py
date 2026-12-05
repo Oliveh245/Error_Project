@@ -36,7 +36,7 @@ current_solutions = []
 def search():
     return render_template("search.html")
 
-
+import sys
 @app.route("/search", methods=["GET", "POST"])
 def handle_search():
     if request.method == "POST":
@@ -45,7 +45,6 @@ def handle_search():
     else:
         error_code = request.args.get("code", "").strip()
         ids_str = request.args.get("ids", "")
-
     if error_code and not error_code.lower().startswith('0x'):
         if all(c in "0123456789abcdefABCDEF" for c in error_code):
             error_code = "0x" + error_code
@@ -57,6 +56,7 @@ def handle_search():
     # Fetch all solutions for this error code
     cursor.execute("""
         SELECT ERRORS.ErrorName,
+               ERRORS.ErrorCode,
                ERRORS.ErrorDescription,
                SOLUTIONS.PlainEnglishSummary,
                SOLUTIONS.StepByStepFix,
@@ -78,7 +78,7 @@ def handle_search():
     solution_scores = {}
 
     for solution in results:
-        solution_id = solution[4]
+        solution_id = solution[5]
 
         score = cumulative_upvotes(cursor, solution_id)
 
@@ -97,13 +97,13 @@ def handle_search():
 
     # Create ID string for HTML
     current_ids_str = ",".join(
-        [str(s[4]) for s in visible_solutions]
+        [str(s[5]) for s in visible_solutions]
     )
 
     return render_template(
         "list.html",
         error_code=error_code,
-        description=results[0][1],
+        description=results[0][2],
         solutions=visible_solutions,
         ids=current_ids_str,
         solution_scores=solution_scores
@@ -119,24 +119,25 @@ def solutions():
 
 @app.route("/solution/<int:item_id>")
 def solution(item_id):
-    found_solutions = [s for s in current_solutions if s[4] == item_id]
+    found_solutions = [s for s in current_solutions if s[5] == item_id]
 
     if not found_solutions:
         return render_template("solution-empty.html")
     else:
         solution = found_solutions[0]
         # Format the steps into a separate list
-        formatted_steps = format_steps(solution[3])
+        formatted_steps = format_steps(solution[4])
 
         return render_template(
-            "solution-valid.html", 
-            error_code=solution[0], 
-            description=solution[1], 
-            solution=solution[2], 
+            "solution-valid.html",
+            error_name=solution[0],
+            error_code=solution[1],
+            description=solution[2], 
+            solution=solution[3], 
             steps=formatted_steps, 
-            solution_id=solution[4], 
-            upvotes=solution[5], 
-            downvotes=solution[6]
+            solution_id=solution[5], 
+            upvotes=solution[6], 
+            downvotes=solution[7] 
             )
 
 @app.route("/upvote/<int:solution_id>")

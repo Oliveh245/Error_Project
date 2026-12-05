@@ -38,7 +38,7 @@
             color: #171717;
         }
 
-        .error-name {
+        .error-desc {
             font-size: 23px;
             font-weight: 500;
             color: #555;
@@ -210,9 +210,10 @@
         <!-- ERROR CODE AND NAME -->
         <div class="error-header">
 
-            <h1 class="error-code">{{ error_code }}</h1>
+            <h1 class="error-code">{{ error_name }}</h1>
+            <h2 class="error-code">{{ error_code }}</h2>
 
-            <h2 class="error-name">{{ description }}</h2>
+            <h2 class="error-desc">{{ description }}</h2>
 
             <div class="accent-line"></div>
 
