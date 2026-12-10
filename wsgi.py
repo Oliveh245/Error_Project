@@ -36,7 +36,6 @@ current_solutions = []
 def search():
     return render_template("search.html")
 
-import sys
 @app.route("/search", methods=["GET", "POST"])
 def handle_search():
     if request.method == "POST":
