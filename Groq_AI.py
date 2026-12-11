@@ -36,10 +36,8 @@ def insert_new_data(cursor, new_data):
         ''', (new_data[0], new_data[3], new_data[4], new_data[5], new_data[6], new_data[0], new_data[4]))
 
         if cursor.rowcount > 0:
-            cursor.connection.commit()
             return True
         else:
-            cursor.connection.commit()
             print("No new data inserted; the solution already exists.")
             return False
         
@@ -63,10 +61,42 @@ def create_ai_solutions(cursor, error_code):
 
     #NEW PROMPT
     prompt = f"""
-    Check if the Windows error code {error_code} is a real, documented Windows error.
-    - If it is FAKE or NOT REAL, reply ONLY with the exact text: Error is invalid!
+    Check whether the Windows error code {error_code} is a legitimate
+    Microsoft Windows error code.
+
+    IMPORTANT VERIFICATION RULES:
+    - Use your existing knowledge of Microsoft Windows error codes,
+    including Win32, NTSTATUS, HRESULT, Active Directory, and
+    Windows system error codes.
+    - Recognize that some legitimate Windows errors are extremely rare
+    and may only occur in specialized Windows components.
+    - Do not reject an error simply because it is uncommon or obscure.
+    - Do not require the error to be commonly encountered by home users.
+    - If the code corresponds to a documented Microsoft error,
+    treat it as REAL.
+    - Only respond with "Error is invalid!" if the code is genuinely
+    unrecognized or fabricated.
     - If it IS real, reply ONLY with a Python tuple in this exact 7-item format:
         ('{error_code}', 'ErrorName', 'One sentence description', 'One sentence summary of the 1 to 3 step fix', '1 to 3 step fix', 0, 0)
+
+    IMPORTANT FORMATTING RULE FOR THE 1 TO 3 STEP FIX:
+    - The fix MUST contain between 1 and 3 steps.
+    - Separate each step using EXACTLY one semicolon (;).
+    - Do not use numbered lists, bullet points, or line breaks.
+    - Each step must be a concise, actionable instruction.
+    - Use the following format:
+      Step 1; Step 2; Step 3
+    - If there is only one step, do not include a semicolon.
+    - If there are two steps, include exactly one semicolon.
+    - Do not use semicolons anywhere else in the fix field.
+    - Every step after a semicolon MUST begin with a capital letter.
+    - The first step must also begin with a capital letter.
+    - Do not start steps with lowercase words such as "then", "next",
+      or "finally".
+    - Capitalize the first word of every step.
+    - Example:
+      Run DISM /Online /Cleanup-Image /RestoreHealth; Then run sfc /scannow; Finally restart the computer.
+    - The fix must remain a single string within the Python tuple.
 
     IMPORTANT: The following solutions already exist for this error code:
     {existing_summaries if existing_summaries else "No existing solutions."}

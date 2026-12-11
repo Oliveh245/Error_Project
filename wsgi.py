@@ -38,6 +38,7 @@ def format_steps(steps):
 def search():
     return render_template("search.html")
 
+
 @app.route("/search", methods=["GET", "POST"])
 def handle_search():
     if request.method == "POST":
@@ -47,17 +48,22 @@ def handle_search():
     else:
         error_code = request.args.get("code", "").strip()
         ids_str = request.args.get("ids", "")
-        new_id = request.args.get("new_id", None) # FIX 2: Grab new_id from URL
+        new_id = request.args.get("new_id", None)
 
+    # Normalize error code
     if error_code and not error_code.lower().startswith('0x'):
         if all(c in "0123456789abcdefABCDEF" for c in error_code):
             error_code = "0x" + error_code
+
+    # Check basic input format
+    if not error_code.lower().startswith("0x") or not error_code[2:] or not all(c in "0123456789abcdefABCDEF" for c in error_code[2:]):
+        return render_template("no-solution.html")
 
     conn = sqlite3.connect('errorease.db')
     cursor = conn.cursor()
     cursor.execute('PRAGMA foreign_keys = ON')
 
-    # Fetch all solutions for this error code
+    # Fetch all solutions for this error code FIRST
     cursor.execute("""
         SELECT ERRORS.ErrorName, ERRORS.ErrorCode, ERRORS.ErrorDescription,
                SOLUTIONS.PlainEnglishSummary, SOLUTIONS.StepByStepFix,
@@ -69,12 +75,88 @@ def handle_search():
 
     results = cursor.fetchall()
 
+    # ==========================================
+    # IF NO SOLUTIONS EXIST, ASK GROQ AI
+    # ==========================================
     if not results:
-        conn.close()
-        return render_template("no-solution.html")
+
+        print(f"No solutions found for {error_code}. Asking Groq AI...")
+        successful_inserts = 0
+        target_solutions = 3
+
+        attempts = 0
+        max_attempts = 5
+
+        try:
+            # Keep asking AI until 3 solutions are successfully inserted
+            while successful_inserts < target_solutions and attempts < max_attempts:
+
+                attempts += 1
+
+                print(f"\nGenerating solution attempt {attempts}...")
+                print(f"Successfully generated: {successful_inserts}/{target_solutions}")
+
+                result = create_ai_solutions(cursor, error_code)
+
+                if result:
+                    successful_inserts += 1
+                    print(f"SUCCESS! {successful_inserts}/3 solutions generated.")
+                else:
+                    print("AI failed to generate a valid new solution. Retrying...")
+
+            # Check how many solutions actually exist
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM SOLUTIONS
+                WHERE ErrorCode = ?
+            """, (error_code,))
+
+            solution_count = cursor.fetchone()[0]
+
+            # Only save if all 3 were successfully inserted
+            if successful_inserts == 3 and solution_count >= 3:
+                conn.commit()
+                print(f"Successfully generated 3 solutions for {error_code}!")
+
+            else:
+                conn.rollback()
+                conn.close()
+
+                print(f"Failed to generate 3 solutions after {attempts} attempts.")
+
+                return render_template("no-solution.html")
+
+        except Exception as e:
+            conn.rollback()
+            conn.close()
+
+            print(f"Groq AI error: {e}")
+
+            return render_template("no-solution.html")
+
+        # Retrieve the newly generated solutions
+        cursor.execute("""
+            SELECT ERRORS.ErrorName, ERRORS.ErrorCode, ERRORS.ErrorDescription,
+                   SOLUTIONS.PlainEnglishSummary, SOLUTIONS.StepByStepFix,
+                   SOLUTIONS.SolutionID, SOLUTIONS.Upvotes, SOLUTIONS.Downvotes
+            FROM SOLUTIONS
+            JOIN ERRORS ON SOLUTIONS.ErrorCode = ERRORS.ErrorCode
+            WHERE SOLUTIONS.ErrorCode = ?
+        """, (error_code,))
+
+        results = cursor.fetchall()
+
+        if not results:
+            conn.close()
+            return render_template("no-solution.html")
+
+    # ==========================================
+    # EXISTING FUNCTIONALITY BELOW
+    # ==========================================
 
     # Retrieve cumulative scores from the database
     solution_scores = {}
+
     for solution in results:
         solution_id = solution[5]
         score = cumulative_upvotes(cursor, solution_id)
@@ -85,7 +167,7 @@ def handle_search():
     # Determine which solutions to display
     shown_ids = [int(x) for x in ids_str.split(',') if x]
 
-    # FIX 1: Only show 3 solutions initially, or the specific ones clicked
+    # Only show 3 solutions initially, or the specific ones clicked
     if not shown_ids:
         visible_solutions = results[:3]
     else:
@@ -94,7 +176,7 @@ def handle_search():
     # Create ID string for HTML
     current_ids_str = ",".join([str(s[5]) for s in visible_solutions])
 
-    # FIX 2: Pass new_id to the template so it can highlight the new box
+    # Pass data to list.html
     return render_template(
         "list.html",
         error_code=error_code,

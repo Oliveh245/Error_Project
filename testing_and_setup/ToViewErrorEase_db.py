@@ -8,7 +8,7 @@ print("\n========== ORIGINAL SOLUTIONS TABLE ==========")
 cursor.execute("SELECT * FROM SOLUTIONS")
 rows = cursor.fetchall()
 for row in rows:
-    print(f"Error Code: {row[1]} | Summary: {row[2]} | Upvotes: {row[4]} | Downvotes: {row[5]}")
+    print(f"Error Code: {row[1]} | Summary: {row[2]} | Solution: {row[3]} | Upvotes: {row[4]} | Downvotes: {row[5]}")
     print("-" * 50)
 
 print("\n========== ORIGINAL ERRORS TABLE ==========")
